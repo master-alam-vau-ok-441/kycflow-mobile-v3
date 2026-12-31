@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Information</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0e0a1a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Add Photo Box */
+        .photo-upload-card {
+            background-color: #1f163b;
+            border: 1px solid #35295c;
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .photo-dropzone {
+            border: 2px dashed #eab308;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-dropzone:hover {
+            background-color: #271c4a;
+        }
+
+        .camera-icon {
+            width: 44px;
+            height: 44px;
+            fill: #fbbf24;
+            margin-bottom: 10px;
+        }
+
+        .photo-dropzone p {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        #photoInput {
+            display: none;
+        }
+
+        #photoPreview {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 8px;
+            display: none;
+            margin: 0 auto;
+        }
+
+        /* Form Card */
+        .form-card {
+            background-color: #261947;
+            border-radius: 16px;
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-card h2 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #ffffff;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f3f4f6;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            background-color: #130c24;
+            border: 1px solid #2b1f4d;
+            border-radius: 10px;
+            padding: 13px 14px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input::placeholder {
+            color: #7c7296;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a39bb8'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            color: #a39bb8;
+        }
+
+        select:valid {
+            color: #ffffff;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(63%) sepia(78%) saturate(2258%) hue-rotate(174deg) brightness(96%) contrast(94%);
+            cursor: pointer;
+        }
+
+        input:focus, select:focus {
+            border-color: #fbbf24;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 30px;
+            background-color: #5c4b37;
+            color: #9e9183;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+            margin-top: 4px;
+        }
+
+        .submit-btn.active {
+            background-color: #eab308;
+            color: #130c24;
+            cursor: pointer;
+        }
+
+        .submit-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* Status Message */
+        .status-msg {
+            text-align: center;
+            font-size: 14px;
+            padding: 10px;
+            border-radius: 10px;
+            display: none;
+        }
+        .status-msg.success {
+            background-color: #166534;
+            color: #dcfce7;
+            display: block;
+        }
+        .status-msg.error {
+            background-color: #991b1b;
+            color: #fee2e2;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <form id="documentForm" class="app-container" enctype="multipart/form-data">
+        <!-- Photo Upload Section -->
+        <div class="photo-upload-card">
+            <div class="photo-dropzone" id="dropzone">
+                <input type="file" id="photoInput" name="photo" accept="image/*">
+                <div id="placeholderContent">
+                    <svg class="camera-icon" viewBox="0 0 24 24">
+                        <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <p>Add Photo</p>
+                </div>
+                <img id="photoPreview" alt="Preview">
+            </div>
+        </div>
+
+        <!-- Document Information Form -->
+        <div class="form-card">
+            <h2>Document Information</h2>
+
+            <div class="form-group">
+                <label for="country">Country *</label>
+                <select id="country" name="country" required>
+                    <option value="" disabled selected>Select country of identity</option>
+                    <option value="Bangladesh">Bangladesh</option>
+                    <option value="India">India</option>
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Canada">Canada</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_type">Document Type *</label>
+                <select id="doc_type" name="doc_type" required>
+                    <option value="" disabled selected>Select document type</option>
+                    <option value="National ID">National ID</option>
+                    <option value="Passport">Passport</option>
+                    <option value="Driving License">Driving License</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">First Name *</label>
+                    <input type="text" id="first_name" name="first_name" placeholder="Enter first name" required>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name *</label>
+                    <input type="text" id="last_name" name="last_name" placeholder="Enter last name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="dob">Date of Birth *</label>
+                <input type="date" id="dob" name="dob" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_number">Document Number</label>
+                <input type="text" id="doc_number" name="doc_number" placeholder="Enter document number">
+            </div>
+
+            <div class="form-group">
+                <label for="nationality">Nationality</label>
+                <input type="text" id="nationality" name="nationality" placeholder="Enter nationality">
+            </div>
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submitBtn" class="submit-btn" disabled>
+            <svg viewBox="0 0 24 24">
+                <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+            </svg>
+            Create Document
+        </button>
+    </form>
+
+    <script>
+        const dropzone = document.getElementById('dropzone');
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const placeholderContent = document.getElementById('placeholderContent');
+        const form = document.getElementById('documentForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMsg = document.getElementById('statusMsg');
+
+        // ছবি আপলোড ক্লিক ইভেন্ট
+        dropzone.addEventListener('click', () => photoInput.click());
+
+        photoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    photoPreview.src = ev.target.result;
+                    photoPreview.style.display = 'block';
+                    placeholderContent.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // আবশ্যক ফিল্ড পূরণ হলে বাটন অ্যাক্টিভ করা
+        function checkFormValidity() {
+            const requiredFields = form.querySelectorAll('[required]');
+            let allValid = true;
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) allValid = false;
+            });
+
+            if (allValid) {
+                submitBtn.disabled = false;
+                submitBtn.classList.add('active');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.remove('active');
+            }
+        }
+
+        form.addEventListener('input', checkFormValidity);
+        form.addEventListener('change', checkFormValidity);
+
+        // ফর্ম সাবমিট করা
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            statusMsg.className = 'status-msg';
+            statusMsg.style.display = 'none';
+
+            const formData = new FormData(form);
+
+            try {
+                const res = await fetch('/create-document', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    statusMsg.textContent = result.message;
+                    statusMsg.classList.add('success');
+                    form.reset();
+                    photoPreview.style.display = 'none';
+                    placeholderContent.style.display = 'block';
+                    checkFormValidity();
+                } else {
+                    statusMsg.textContent = result.message || 'কিছু ভুল হয়েছে!';
+                    statusMsg.classList.add('error');
+                    submitBtn.disabled = false;
+                }
+            } catch (err) {
+                statusMsg.textContent = 'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।';
+                statusMsg.classList.add('error');
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
